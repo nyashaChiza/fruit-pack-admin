@@ -25,7 +25,7 @@ export default function SupplierPage() {
   const fetchSuppliers = () => {
     setLoading(true);
     api
-      .get<Supplier[]>("/suppliers")
+      .get<Supplier[]>("/suppliers/")
       .then(setSuppliers)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));

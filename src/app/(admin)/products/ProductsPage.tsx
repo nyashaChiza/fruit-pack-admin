@@ -26,7 +26,7 @@ export default function ProductsPage() {
   const fetchProducts = () => {
     setLoading(true);
     api
-      .get<Product[]>("/products")
+      .get<Product[]>("/products/")
       .then(setProducts)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));

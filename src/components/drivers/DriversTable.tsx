@@ -5,9 +5,9 @@ type Driver = {
   driver_name: string;
   vehicle_number: string;
   user_id: string;
-  status: number;
-  longitude: number;
-  latitude: number;
+  status: string;
+  longitude: number | null;
+  latitude: number | null;
 };
 
 type Props = {
@@ -58,7 +58,9 @@ export default function DriversTable({ drivers, onEdit, onDelete }: Props) {
                 {driver.status}
               </td>
               <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">
-                {driver.longitude}, {driver.latitude}
+                {driver.latitude != null && driver.longitude != null
+                  ? `${driver.latitude}, ${driver.longitude}`
+                  : "—"}
               </td>
               <td className="px-6 py-4 text-sm text-right">
                 <div className="flex justify-end gap-2">

@@ -12,9 +12,9 @@ type Driver = {
   driver_name: string;
   vehicle_number: string;
   user_id: string;
-  status: number;
-  longitude: number;
-  latitude: number;
+  status: string;
+  longitude: number | null;
+  latitude: number | null;
 };
 
 export default function ProductsPage() {
@@ -29,7 +29,7 @@ export default function ProductsPage() {
   const fetchDrivers = () => {
     setLoading(true);
     api
-      .get<Driver[]>("/drivers")
+      .get<Driver[]>("/drivers/")
       .then(setDrivers)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));

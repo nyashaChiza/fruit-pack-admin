@@ -25,7 +25,7 @@ export default function CategoryPage() {
   const fetchCategories = () => {
     setLoading(true);
     api
-      .get<Category[]>("/categories")
+      .get<Category[]>("/categories/")
       .then(setCategories)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));

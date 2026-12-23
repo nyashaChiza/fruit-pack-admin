@@ -67,14 +67,14 @@ export default function EditProductModal({ isOpen, onClose, onSuccess, productId
         if (!isOpen) return;
 
         Promise.all([
-            api.get<Supplier[]>("/suppliers").then(setSuppliers),
-            api.get<Category[]>("/categories").then(setCategories),
+            api.get<Supplier[]>("/suppliers/").then(setSuppliers),
+            api.get<Category[]>("/categories/").then(setCategories),
             api.get<Product>(`/products/${productId}`).then((prod) => {
                 setForm({
                     name: prod.name,
                     description: prod.description,
                     supplier_id: prod.supplier_id,
-                    category_id: prod.supplier_id,
+                    category_id: prod.category_id,
                     price: prod.price,
                     stock: prod.stock,
                     unit: prod.unit,

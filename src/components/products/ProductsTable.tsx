@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
+
 type Product = {
-  id: number ;
+  id: number;
   name: string;
   unit: string;
   price: number;
   stock: number;
+  image?: string | null;
 };
 
 type Props = {
@@ -20,6 +23,9 @@ export default function ProductsTable({ products, onProductEdit, onProductDelete
       <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
         <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
+            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
+              Image
+            </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
               Name
             </th>
@@ -37,6 +43,25 @@ export default function ProductsTable({ products, onProductEdit, onProductDelete
         <tbody className="bg-white divide-y divide-gray-100 dark:divide-gray-800 dark:bg-transparent">
           {products.map((product) => (
             <tr key={product.id}>
+              <td className="px-6 py-4">
+                {product.image ? (
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 rounded-md object-cover"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-gray-100 text-gray-400 dark:bg-gray-800">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 5C4 4.44772 4.44772 4 5 4H19C19.5523 4 20 4.44772 20 5V19C20 19.5523 19.5523 20 19 20H5C4.44772 20 4 19.5523 4 19V5Z" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M4 15L8.5 11L12 14L16 10L20 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="8" cy="8.5" r="1.25" fill="currentColor" />
+                    </svg>
+                  </div>
+                )}
+              </td>
               <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">
                 {product.name}
               </td>
@@ -60,7 +85,6 @@ export default function ProductsTable({ products, onProductEdit, onProductDelete
                   >
                     Delete
                   </button>
-                  
                 </div>
               </td>
             </tr>

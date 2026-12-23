@@ -1,7 +1,7 @@
 // lib/api.ts
 import { jwtDecode } from "jwt-decode"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "https://fruit-pack-api.onrender.com";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "https://fruit-pack-api.vercel.app";
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;

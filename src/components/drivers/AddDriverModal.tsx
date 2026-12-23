@@ -90,7 +90,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       status: form.status || "available",
       user_id: userId,
     };
-    await api.post("/drivers", driverPayload);
+    await api.post("/drivers/", driverPayload);
 
     onSuccess();
     onClose();

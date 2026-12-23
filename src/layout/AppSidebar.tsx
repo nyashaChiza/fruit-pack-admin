@@ -52,6 +52,16 @@ const navItems: NavItem[] = [
   },
     {
     icon: <UserCircleIcon />,
+    name: "Driver Tracking",
+    path: "/driver-tracking",
+  },
+    {
+    icon: <UserCircleIcon />,
+    name: "Driver Payments",
+    path: "/driver-payments",
+  },
+    {
+    icon: <UserCircleIcon />,
     name: "Claims",
     path: "/claims",
   },

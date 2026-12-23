@@ -39,10 +39,10 @@ type User = {
   status: string;
 };
 
-const fetchUsers = (): Promise<User[]> => api.get("/users");
-const fetchProducts = (): Promise<Product[]> => api.get("/products");
-const fetchOrders = (): Promise<Order[]> => api.get("/orders");
-const fetchDrivers = (): Promise<Driver[]> => api.get("/drivers");
+const fetchUsers = (): Promise<User[]> => api.get("/users/");
+const fetchProducts = (): Promise<Product[]> => api.get("/products/");
+const fetchOrders = (): Promise<Order[]> => api.get("/orders/");
+const fetchDrivers = (): Promise<Driver[]> => api.get("/drivers/");
 
 export default function Ecommerce() {
   const [users, setUsers] = useState<User[]>([]);

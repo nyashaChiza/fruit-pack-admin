@@ -24,7 +24,7 @@ export default function OrderPage() {
   const fetchOrders = () => {
     setLoading(true);
     api
-      .get<Order[]>("/orders")
+      .get<Order[]>("/orders/")
       .then(setOrders)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));

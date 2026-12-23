@@ -30,7 +30,7 @@ export default function UsersPage() {
   const fetchUsers = () => {
     setLoading(true);
     api
-      .get<User[]>("/users")
+      .get<User[]>("/users/")
       .then(setUsers)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));

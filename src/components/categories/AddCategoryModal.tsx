@@ -37,7 +37,7 @@ export default function AddCategoryModal({ isOpen, onClose, onSuccess }: Props) 
     setLoading(true);
 
     try {
-      await api.post("/categories", form);
+      await api.post("/categories/", form);
       onSuccess();
       onClose();
       setForm({ name: "", icon: "" });
