@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/live-deliveries": {
+      "targetKind": "new-target",
+      "projectId": "a2eac9e7-20fd-4739-8266-c2108bc85182",
+      "activeDraftId": "15c12c5e-ce78-498f-9078-c6d48549d5bf",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/app/(admin)/live-deliveries/LiveDeliveriesPage.tsx",
+        "src/components/deliveries/types.ts",
+        "src/layout/AppSidebar.tsx",
+        "src/layout/AppHeader.tsx",
+        "src/app/(admin)/layout.tsx",
+        "src/components/ui/badge/Badge.tsx",
+        "src/components/ui/button/Button.tsx",
+        "src/app/globals.css:1:177"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "a3d6a01ae8eaaaa19082c05abc03e676cfcfa17176a7f7b25d0788dc6c233b3c",
+        "src/app/(admin)/live-deliveries/LiveDeliveriesPage.tsx": "8e52da83f6fa4b9034800675b97df7ef14163a311cd1cd51e50b9be993f27639",
+        "src/components/deliveries/types.ts": "6bc654250693ac4dd269065abcb893029d69f3549762c99208c9771c6afdc7f2",
+        "src/layout/AppSidebar.tsx": "20646733d554f6c1442d945189a8b670ab6eb1964796d6de1e3380a7496d0c91",
+        "src/layout/AppHeader.tsx": "3c75a05d62fdc5ee39c99a1629363738900d3f3d761c23212aa844e41ccc5188",
+        "src/app/(admin)/layout.tsx": "ef79f581fd88079b2f3c5c572b586795a4f04b0ba6a68bc273986dcfdea5104c",
+        "src/components/ui/badge/Badge.tsx": "a0ed4bc0c6771e792f18fd50cff624f52c870a7164c36d1dc3d6ea58795b7c99",
+        "src/components/ui/button/Button.tsx": "cb29165742f43a00d79ea43026f8ff06d5ff809347dbfc9ecef7860d172a1c29",
+        "src/app/globals.css": "2addcebd49767a6e3251898ac67f24f3c22ecacb37811595d13e924976bf76f8"
+      },
+      "components": [],
+      "drafts": {
+        "15c12c5e-ce78-498f-9078-c6d48549d5bf": {
+          "title": "Live Deliveries - Orchard",
+          "visualDirection": "Orchard: warm cream canvas, deep green sidebar, citrus accent",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-24T15:05:37.240113+00:00"
+    }
+  }
+}
