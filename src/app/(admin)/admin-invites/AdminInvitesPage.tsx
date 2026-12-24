@@ -6,7 +6,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 
-type Invite = { id: number; label: string | null; email: string | null; status: string; expires_at: string; created: string; used_at: string | null };
+type Invite = { id: number; label: string | null; email: string | null; role: string; supplier_name: string | null; status: string; expires_at: string; created: string; used_at: string | null };
 
 const STATUS_CLS: Record<string, string> = {
   pending: "bg-brand-50 text-brand-600",
@@ -28,6 +28,9 @@ export default function AdminInvitesPage() {
   const [label, setLabel] = useState("");
   const [email, setEmail] = useState("");
   const [hours, setHours] = useState("24");
+  const [role, setRole] = useState<"admin" | "supplier">("admin");
+  const [supplierId, setSupplierId] = useState("");
+  const [suppliers, setSuppliers] = useState<{ id: number; name: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // The link is only available right after creation (the server keeps a hash only).
@@ -38,6 +41,9 @@ export default function AdminInvitesPage() {
     api.get<Invite[]>("/admin-invites").then(setInvites).catch((e: Error) => setError(e.message));
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    api.get<{ id: number; name: string }[]>("/suppliers/").then(setSuppliers).catch(() => {});
+  }, []);
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,6 +56,8 @@ export default function AdminInvitesPage() {
         link_base: window.location.origin,
         label: label || null,
         expires_hours: Number(hours) || 24,
+        role,
+        supplier_id: role === "supplier" ? Number(supplierId) : null,
       });
       setCreated({
         link: `${window.location.origin}/create-admin/${res.token}`,
@@ -95,6 +103,33 @@ export default function AdminInvitesPage() {
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <form onSubmit={create} className="space-y-4 rounded-2xl border border-[#E9E3D3] bg-white p-5 shadow-[0_2px_10px_rgba(60,45,10,0.09)] dark:border-gray-800 dark:bg-white/[0.03]">
           <div>
+            <Label>Account type</Label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as "admin" | "supplier")}
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              <option value="admin">Admin: full access</option>
+              <option value="supplier">Supplier: manages own products and location</option>
+            </select>
+          </div>
+          {role === "supplier" && (
+            <div>
+              <Label>Supplier <span className="text-error-500">*</span></Label>
+              <select
+                value={supplierId}
+                onChange={(e) => setSupplierId(e.target.value)}
+                required
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              >
+                <option value="">Select supplier</option>
+                {suppliers.map((sp) => (
+                  <option key={sp.id} value={sp.id}>{sp.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div>
             <Label>Key (min. 6 characters) <span className="text-error-500">*</span></Label>
             <div className="flex gap-2">
               <Input value={code} onChange={(e) => setCode(e.target.value)} required />
@@ -115,7 +150,7 @@ export default function AdminInvitesPage() {
             <Label>Expires after (hours, max 168)</Label>
             <Input type="number" min="1" max="168" value={hours} onChange={(e) => setHours(e.target.value)} />
           </div>
-          <Button className="w-full" size="sm" type="submit" disabled={busy || code.length < 6 || !email}>
+          <Button className="w-full" size="sm" type="submit" disabled={busy || code.length < 6 || !email || (role === "supplier" && !supplierId)}>
             {busy ? "Creating and emailing..." : "Create and email link"}
           </Button>
         </form>
@@ -146,7 +181,11 @@ export default function AdminInvitesPage() {
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">{i.label || i.email || `Invite #${i.id}`}</div>
+                      <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">{i.label || i.email || `Invite #${i.id}`}
+                        <span className="ml-2 text-xs font-normal text-gray-500">
+                          {i.role === "supplier" ? `Supplier${i.supplier_name ? `: ${i.supplier_name}` : ""}` : "Admin"}
+                        </span>
+                      </div>
                       <div className="text-xs text-gray-500">
                         {i.email ? `${i.email} · ` : ""}
                         {i.status === "used" && i.used_at

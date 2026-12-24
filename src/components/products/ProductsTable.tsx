@@ -9,6 +9,8 @@ type Product = {
   price: number;
   stock: number;
   image?: string | null;
+  images?: string[];
+  is_active?: boolean;
 };
 
 type Props = {
@@ -64,6 +66,12 @@ export default function ProductsTable({ products, onProductEdit, onProductDelete
               </td>
               <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">
                 {product.name}
+                {(product.images?.length ?? 0) > 1 && (
+                  <span className="ml-2 text-xs text-gray-400">{product.images?.length} photos</span>
+                )}
+                {product.is_active === false && (
+                  <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">Hidden</span>
+                )}
               </td>
               <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">
                 R{product.price.toFixed(2)}

@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 export default function CreateAdminForm({ token }: { token: string }) {
   const [code, setCode] = useState("");
   const [unlocked, setUnlocked] = useState(false);
+  const [kind, setKind] = useState<{ role: string; supplier: string | null }>({ role: "admin", supplier: null });
   const [done, setDone] = useState<string | null>(null);
   const [form, setForm] = useState({ full_name: "", username: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +23,8 @@ export default function CreateAdminForm({ token }: { token: string }) {
     setError(null);
     setBusy(true);
     try {
-      await api.post("/admin-invites/unlock", { token, code }, false);
+      const res = await api.post<{ role: string; supplier_name: string | null }>("/admin-invites/unlock", { token, code }, false);
+      setKind({ role: res.role, supplier: res.supplier_name });
       setUnlocked(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not unlock");
@@ -55,7 +57,7 @@ export default function CreateAdminForm({ token }: { token: string }) {
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         {done ? (
           <div>
-            <h1 className="mb-2 text-title-sm font-semibold text-gray-800 dark:text-white/90">Admin account created</h1>
+            <h1 className="mb-2 text-title-sm font-semibold text-gray-800 dark:text-white/90">{kind.role === "supplier" ? "Supplier" : "Admin"} account created</h1>
             <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
               You can now sign in as <strong>{done}</strong>. This link has been used and can&apos;t be opened again.
             </p>
@@ -68,7 +70,7 @@ export default function CreateAdminForm({ token }: { token: string }) {
             <div>
               <h1 className="mb-2 text-title-sm font-semibold text-gray-800 dark:text-white/90">Enter your key</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                This is a private, one-time link to create an admin account. Enter the key you were given to continue.
+                This is a private, one-time link to create your account. Enter the key you were given to continue.
               </p>
             </div>
             <div>
@@ -83,7 +85,7 @@ export default function CreateAdminForm({ token }: { token: string }) {
         ) : (
           <form onSubmit={register} className="space-y-5">
             <div>
-              <h1 className="mb-2 text-title-sm font-semibold text-gray-800 dark:text-white/90">Create admin account</h1>
+              <h1 className="mb-2 text-title-sm font-semibold text-gray-800 dark:text-white/90">{kind.role === "supplier" ? `Set up your supplier account${kind.supplier ? ` for ${kind.supplier}` : ""}` : "Create admin account"}</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Don&apos;t reload this page: it locks again and you&apos;ll need to re-enter the key. The link works once.
               </p>
@@ -106,7 +108,7 @@ export default function CreateAdminForm({ token }: { token: string }) {
             </div>
             {error && <p className="text-error-500 text-sm font-medium">{error}</p>}
             <Button className="w-full" size="sm" type="submit" disabled={busy}>
-              {busy ? "Creating..." : "Create admin account"}
+              {busy ? "Creating..." : kind.role === "supplier" ? "Create supplier account" : "Create admin account"}
             </Button>
           </form>
         )}

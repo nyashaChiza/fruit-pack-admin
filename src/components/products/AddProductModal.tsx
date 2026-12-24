@@ -5,7 +5,8 @@ import { api } from "@/lib/api";
 import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal/index";
-import FileInput from "../form/input/FileInput";
+import { compressImage } from "@/lib/image";
+import { useRole } from "@/context/RoleContext";
 
 type Props = {
   isOpen: boolean;
@@ -45,36 +46,6 @@ function isApiValidationError(err: unknown): err is {
   );
 }
 
-// Vercel's serverless functions reject request bodies over ~4.5MB with no
-// CORS headers, which browsers surface as an opaque "Failed to fetch" rather
-// than a readable error. Downscale/recompress on the client so uploads
-// consistently stay well under that limit.
-async function compressImage(file: File, maxDimension = 1600, quality = 0.8): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  let { width, height } = bitmap;
-  if (width > maxDimension || height > maxDimension) {
-    const scale = maxDimension / Math.max(width, height);
-    width = Math.round(width * scale);
-    height = Math.round(height * scale);
-  }
-
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return file;
-  ctx.drawImage(bitmap, 0, 0, width, height);
-
-  const blob: Blob | null = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", quality)
-  );
-  if (!blob) return file;
-
-  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", {
-    type: "image/jpeg",
-  });
-}
-
 export default function AddProductModal({ isOpen, onClose, onSuccess }: Props) {
   const [form, setForm] = useState({
     name: "",
@@ -85,13 +56,16 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: Props) {
     stock: 0,
     unit: "",
   });
-  const [image, setImage] = useState<File | null>(null);
+  const { role, supplierId } = useRole();
+  const isSupplier = role === "supplier";
+  const [images, setImages] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
 useEffect(() => {
   if (!isOpen) return;
+  if (isSupplier && supplierId) setForm((f) => ({ ...f, supplier_id: String(supplierId) }));
 
   api.get<Supplier[]>("/suppliers/")
     .then(setSuppliers)
@@ -113,7 +87,7 @@ useEffect(() => {
       }
     });
 
-}, [isOpen]);
+}, [isOpen, isSupplier, supplierId]);
 
 
   const handleChange = (
@@ -132,9 +106,8 @@ useEffect(() => {
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setImage(await compressImage(e.target.files[0]));
-    }
+    const files = Array.from(e.target.files ?? []).slice(0, 8);
+    setImages(await Promise.all(files.map((f) => compressImage(f))));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -151,13 +124,19 @@ useEffect(() => {
     if (form.category_id.trim()) {
       formData.append("category_id", form.category_id);
     }
-    if (image) {
-      formData.append("image", image);
+    // The first photo is the cover and goes with the product; the rest are
+    // uploaded one per request to stay under serverless body-size limits.
+    if (images[0]) {
+      formData.append("image", images[0]);
     }
 
     try {
-      const response = await api.post("/products/", formData);
-      console.log("✅ Product created:", response);
+      const created = await api.post<{ id: number }>("/products/", formData);
+      for (const extra of images.slice(1)) {
+        const f = new FormData();
+        f.append("image", extra);
+        await api.post(`/products/${created.id}/images`, f).catch((e) => console.error("Extra photo failed:", e));
+      }
       onSuccess();
       onClose();
       setForm({
@@ -169,7 +148,7 @@ useEffect(() => {
         stock: 0,
         unit: "",
       });
-      setImage(null);
+      setImages([]);
     } catch (err: unknown) {
       console.error("❌ Failed to add product:", err);
 
@@ -204,7 +183,8 @@ useEffect(() => {
               value={form.supplier_id}
               onChange={handleChange}
               required
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+              disabled={isSupplier}
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm disabled:opacity-60 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
             >
               <option value="">Select Supplier</option>
               {suppliers.map((s) => (
@@ -238,8 +218,16 @@ useEffect(() => {
           <Input name="unit" placeholder="Unit" value={form.unit} onChange={handleChange} required />
 
           <div>
-            <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-white/80">Image</label>
-            <FileInput type="file" accept="image/*" onChange={handleFileChange} required />
+            <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-white/80">Photos (the first is the cover, up to 8)</label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFileChange}
+              required
+              className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-600"
+            />
+            {images.length > 1 && <p className="mt-1 text-xs text-gray-500">{images.length} photos selected</p>}
           </div>
 
           <div className="pt-2 text-right">

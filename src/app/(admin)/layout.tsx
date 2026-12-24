@@ -5,8 +5,9 @@ import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { fetchCurrentUser } from "@/lib/api";
+import { useRouter, usePathname } from "next/navigation";
+import { RoleProvider, type Role } from "@/context/RoleContext";
+import { fetchCurrentUser, api } from "@/lib/api";
 
 export default function AdminLayout({
   children,
@@ -16,6 +17,9 @@ export default function AdminLayout({
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
+  const [role, setRole] = useState<Role | null>(null);
+  const [supplierId, setSupplierId] = useState<number | null>(null);
+  const pathname = usePathname();
   const [accessError, setAccessError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,12 +31,19 @@ export default function AdminLayout({
 
     fetchCurrentUser()
       .then((user) => {
-        if ((user as { role?: string }).role !== "admin") {
-          setAccessError(
-            `Signed in, but this account's role is "${(user as { role?: string }).role}", not "admin".`
-          );
+        const r = (user as { role?: string }).role;
+        if (r === "supplier") {
+          return api.get<{ id: number }>("/suppliers/me").then((sup) => {
+            setSupplierId(sup.id);
+            setRole("supplier");
+            setAuthorized(true);
+          });
+        }
+        if (r !== "admin") {
+          setAccessError(`Signed in, but this account's role is "${r}", not "admin" or "supplier".`);
           return;
         }
+        setRole("admin");
         setAuthorized(true);
       })
       .catch((err: unknown) => {
@@ -40,6 +51,13 @@ export default function AdminLayout({
         setAccessError(err instanceof Error ? err.message : "Could not verify your account.");
       });
   }, [router]);
+
+  // Suppliers only get their own products and business page.
+  useEffect(() => {
+    if (role === "supplier" && !["/products", "/my-business"].some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+      router.replace("/products");
+    }
+  }, [role, pathname, router]);
 
   const handleBackToSignIn = () => {
     localStorage.removeItem("auth_token");
@@ -76,6 +94,7 @@ export default function AdminLayout({
   }
 
   return (
+    <RoleProvider value={{ role, supplierId }}>
     <div className="min-h-screen xl:flex">
       {/* Sidebar and Backdrop */}
       <AppSidebar />
@@ -90,5 +109,6 @@ export default function AdminLayout({
         <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">{children}</div>
       </div>
     </div>
+    </RoleProvider>
   );
 }

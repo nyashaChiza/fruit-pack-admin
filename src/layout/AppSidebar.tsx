@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState,useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
+import { useRole } from "../context/RoleContext";
 import {
   BoxCubeIcon,
   CalenderIcon,
@@ -22,7 +23,7 @@ type NavItem = {
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-const navItems: NavItem[] = [
+const adminNavItems: NavItem[] = [
 
   {
     icon: <GridIcon />,
@@ -117,8 +118,15 @@ const othersItems: NavItem[] = [
   },
 ];
 
+const supplierNavItems: NavItem[] = [
+  { icon: <CalenderIcon />, name: "My Products", path: "/products" },
+  { icon: <UserCircleIcon />, name: "My Business", path: "/my-business" },
+];
+
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { role } = useRole();
+  const navItems = role === "supplier" ? supplierNavItems : adminNavItems;
   const pathname = usePathname();
 
   const renderMenuItems = (
@@ -283,7 +291,7 @@ const AppSidebar: React.FC = () => {
     if (!submenuMatched) {
       setOpenSubmenu(null);
     }
-  }, [pathname,isActive]);
+  }, [pathname, isActive, navItems]);
 
   useEffect(() => {
     // Set the height of the submenu items when the submenu is opened

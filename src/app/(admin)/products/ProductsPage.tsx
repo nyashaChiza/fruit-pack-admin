@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import ProductsTable from "@/components/products/ProductsTable";
 import AddProductModal from "@/components/products/AddProductModal";
 import EditProductModal from "@/components/products/EditProduct";
+import { useRole } from "@/context/RoleContext";
 import DeleteProductModal from "@/components/products/DeleteProductModal";
 
 type Product = {
@@ -13,8 +14,12 @@ type Product = {
   unit: string;
   price: number;
   stock: number;
+  image?: string | null;
+  images?: string[];
+  is_active?: boolean;
 };
 export default function ProductsPage() {
+  const { role } = useRole();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -26,7 +31,7 @@ export default function ProductsPage() {
   const fetchProducts = () => {
     setLoading(true);
     api
-      .get<Product[]>("/products/")
+      .get<Product[]>("/products/manage")
       .then(setProducts)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));
@@ -40,7 +45,7 @@ export default function ProductsPage() {
     <div className="px-4 sm:px-6 lg:px-8 py-6">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl font-bold text-gray-800 dark:text-white/90">
-          Products
+          {role === "supplier" ? "My Products" : "Products"}
         </h1>
         <button
           onClick={() => setShowModal(true)}
@@ -73,6 +78,7 @@ export default function ProductsPage() {
           onClose={() => {
             setShowEditModal(false);
             setSelectedProductId(null);
+            fetchProducts(); // photos save immediately, so refresh on close
           }}
           onSuccess={() => {
             fetchProducts();
