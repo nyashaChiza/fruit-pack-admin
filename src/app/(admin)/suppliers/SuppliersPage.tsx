@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import SupplierTable from "@/components/suppliers/SupplierTable";
-import AddSupplierModal from "@/components/suppliers/AddSupplier";
+import Link from "next/link";
 import EditSupplierModal from "@/components/suppliers/EditSupplierModal";
 import DeleteSupplierModal from "@/components/suppliers/DeleteSupplierModal";
 
@@ -17,7 +17,6 @@ export default function SupplierPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [locatedIds, setLocatedIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
   const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -46,12 +45,12 @@ export default function SupplierPage() {
         <h1 className="text-xl font-bold text-gray-800 dark:text-white/90">
           Suppliers
         </h1>
-        <button
-          onClick={() => setShowModal(true)}
+        <Link
+          href="/suppliers/new"
           className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-green-700"
         >
           + Add Supplier
-        </button>
+        </Link>
       </div>
 
       <SupplierTable suppliers={suppliers} locatedIds={locatedIds}
@@ -94,12 +93,6 @@ export default function SupplierPage() {
           }}
         />
       )}
-
-      <AddSupplierModal
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        onSuccess={fetchSuppliers}
-      />
 
     </div>
   );

@@ -37,9 +37,11 @@ export const locationPayload = (v: LocationValue) => ({
 export default function SupplierLocationField({
   value,
   onChange,
+  mapHeight,
 }: {
   value: LocationValue;
   onChange: (v: LocationValue) => void;
+  mapHeight?: number;
 }) {
   const [geoError, setGeoError] = useState<string | null>(null);
   const lat = Number(value.latitude);
@@ -104,7 +106,7 @@ export default function SupplierLocationField({
         />
       </div>
       <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
-        <LocationMap point={point} onPick={pick} />
+        <LocationMap point={point} onPick={pick} height={mapHeight} />
       </div>
       {(error || geoError) && (
         <p className="text-xs text-red-600">{error ?? geoError}</p>
