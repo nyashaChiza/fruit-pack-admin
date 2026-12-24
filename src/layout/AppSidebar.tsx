@@ -66,6 +66,11 @@ const navItems: NavItem[] = [
   },
     {
     icon: <UserCircleIcon />,
+    name: "Admin Invites",
+    path: "/admin-invites",
+  },
+    {
+    icon: <UserCircleIcon />,
     name: "Claims",
     path: "/claims",
   },
