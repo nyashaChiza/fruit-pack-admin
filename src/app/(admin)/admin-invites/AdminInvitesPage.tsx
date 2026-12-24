@@ -6,7 +6,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 
-type Invite = { id: number; label: string | null; status: string; expires_at: string; created: string; used_at: string | null };
+type Invite = { id: number; label: string | null; email: string | null; status: string; expires_at: string; created: string; used_at: string | null };
 
 const STATUS_CLS: Record<string, string> = {
   pending: "bg-brand-50 text-brand-600",
@@ -26,11 +26,12 @@ export default function AdminInvitesPage() {
   const [invites, setInvites] = useState<Invite[]>([]);
   const [code, setCode] = useState("");
   const [label, setLabel] = useState("");
+  const [email, setEmail] = useState("");
   const [hours, setHours] = useState("24");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // The link is only available right after creation (the server keeps a hash only).
-  const [created, setCreated] = useState<{ link: string; code: string } | null>(null);
+  const [created, setCreated] = useState<{ link: string; code: string; email: string; sent: boolean; mailError: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(() => {
@@ -43,15 +44,24 @@ export default function AdminInvitesPage() {
     setError(null);
     setBusy(true);
     try {
-      const res = await api.post<{ token: string }>("/admin-invites", {
+      const res = await api.post<{ token: string; email_sent: boolean; email_error: string | null }>("/admin-invites", {
         code,
+        email,
+        link_base: window.location.origin,
         label: label || null,
         expires_hours: Number(hours) || 24,
       });
-      setCreated({ link: `${window.location.origin}/create-admin/${res.token}`, code });
+      setCreated({
+        link: `${window.location.origin}/create-admin/${res.token}`,
+        code,
+        email,
+        sent: res.email_sent,
+        mailError: res.email_error,
+      });
       setCopied(false);
       setCode("");
       setLabel("");
+      setEmail("");
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create the invite");
@@ -94,6 +104,10 @@ export default function AdminInvitesPage() {
             </div>
           </div>
           <div>
+            <Label>Email to send the link to <span className="text-error-500">*</span></Label>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" required />
+          </div>
+          <div>
             <Label>Note (who is this for?)</Label>
             <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Thabo - ops" />
           </div>
@@ -101,16 +115,19 @@ export default function AdminInvitesPage() {
             <Label>Expires after (hours, max 168)</Label>
             <Input type="number" min="1" max="168" value={hours} onChange={(e) => setHours(e.target.value)} />
           </div>
-          <Button className="w-full" size="sm" type="submit" disabled={busy || code.length < 6}>
-            {busy ? "Creating..." : "Create link"}
+          <Button className="w-full" size="sm" type="submit" disabled={busy || code.length < 6 || !email}>
+            {busy ? "Creating and emailing..." : "Create and email link"}
           </Button>
         </form>
 
         <div className="space-y-4">
           {created && (
             <div className="rounded-2xl border border-brand-500 bg-brand-50 p-5 ring-[3px] ring-brand-500/25">
-              <div className="mb-1 text-sm font-bold text-brand-800">Link created: copy it now</div>
-              <p className="mb-3 text-xs text-gray-600">It can&apos;t be shown again. If you lose it, revoke the invite and make a new one.</p>
+              <div className="mb-1 text-sm font-bold text-brand-800">
+                {created.sent ? `Link emailed to ${created.email}` : "Link created, but the email could not be sent"}
+              </div>
+              {created.mailError && <p className="mb-2 text-xs font-semibold text-berry">{created.mailError}</p>}
+              <p className="mb-3 text-xs text-gray-600">The email has the link only. Give them the key separately. This link can&apos;t be shown again; if you lose it, revoke the invite and make a new one.</p>
               <div className="break-all rounded-xl bg-white p-3 text-sm text-gray-800">{created.link}</div>
               <div className="mt-3 flex items-center gap-3 text-sm">
                 <button onClick={copy} className="rounded-xl bg-brand-500 px-4 py-2 font-bold text-white hover:bg-brand-600">
@@ -129,8 +146,9 @@ export default function AdminInvitesPage() {
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">{i.label || `Invite #${i.id}`}</div>
+                      <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">{i.label || i.email || `Invite #${i.id}`}</div>
                       <div className="text-xs text-gray-500">
+                        {i.email ? `${i.email} · ` : ""}
                         {i.status === "used" && i.used_at
                           ? `Used ${new Date(i.used_at).toLocaleString()}`
                           : `Expires ${new Date(i.expires_at).toLocaleString()}`}
