@@ -5,6 +5,7 @@ import Button from "@/components/ui/button/Button";
 import { EyeCloseIcon, EyeIcon } from "@/icons";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -97,6 +98,12 @@ export default function SignInForm() {
                     )}
                   </span>
                 </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Link href="/forgot-password" className="text-sm font-semibold text-brand-500 hover:text-brand-600">
+                  Forgot password?
+                </Link>
               </div>
 
               {error && (

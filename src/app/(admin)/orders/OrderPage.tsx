@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import RecentOrders from "@/components/orders/OrdersTable";
 import AssignOrderDriverModal from "@/components/orders/AssignOrderDriverModal";
 import {UpdateOrderStatusModal} from "@/components/orders/UpdateOrderStatusModal";
+import OrderDetailsModal from "@/components/orders/OrderDetailsModal";
 type Order = {
   id: string | number;
   customer_name: string;
@@ -20,6 +21,7 @@ export default function OrderPage() {
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
   const [showAssignDriverModal, setShowAssignDriverModal] = useState(false);
   const [showUpdateStatusModal, setShowUpdateStatusModal] = useState(false);
+  const [detailsOrderId, setDetailsOrderId] = useState<number | null>(null);
 
   const fetchOrders = () => {
     setLoading(true);
@@ -44,6 +46,7 @@ export default function OrderPage() {
 
       <RecentOrders
       orders={orders}
+      onViewDetails={setDetailsOrderId}
       onAssignDriver={(orderId) => {
         setSelectedOrderId(orderId);
         setShowAssignDriverModal(true);
@@ -52,6 +55,11 @@ export default function OrderPage() {
         setSelectedOrderId(orderId);
         setShowUpdateStatusModal(true);
       }}
+      />
+
+      <OrderDetailsModal
+      orderId={detailsOrderId}
+      onClose={() => setDetailsOrderId(null)}
       />
 
       <AssignOrderDriverModal
