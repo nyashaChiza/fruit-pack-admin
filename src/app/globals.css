@@ -38,18 +38,25 @@
   --color-white: #ffffff;
   --color-black: #101828;
 
-  --color-brand-25: #f2f7ff;
-  --color-brand-50: #ecf3ff;
-  --color-brand-100: #dde9ff;
-  --color-brand-200: #c2d6ff;
-  --color-brand-300: #9cb9ff;
-  --color-brand-400: #7592ff;
-  --color-brand-500: #465fff;
-  --color-brand-600: #3641f5;
-  --color-brand-700: #2a31d8;
-  --color-brand-800: #252dae;
-  --color-brand-900: #262e89;
-  --color-brand-950: #161950;
+  --color-brand-25: #f3faf6;
+  --color-brand-50: #e2f1e8;
+  --color-brand-100: #c8e6d6;
+  --color-brand-200: #a0d2b8;
+  --color-brand-300: #6fb994;
+  --color-brand-400: #3f9d72;
+  --color-brand-500: #1e7b4f;
+  --color-brand-600: #176540;
+  --color-brand-700: #12513a;
+  --color-brand-800: #0e3b27;
+  --color-brand-900: #0a2c1d;
+  --color-brand-950: #061a12;
+  --color-canvas: #faf7f0;
+  --color-citrus: #ff8a1f;
+  --color-citrus-soft: #ffefd9;
+  --color-citrus-text: #9a4a00;
+  --color-berry: #e0475b;
+  --color-berry-soft: #fde7ea;
+  --color-orchard-deep: #0e3b27;
 
   --color-blue-light-25: #f5fbff;
   --color-blue-light-50: #f0f9ff;
@@ -188,32 +195,32 @@
     cursor: pointer;
   }
   body {
-    @apply relative font-normal font-outfit z-1 bg-gray-50;
+    @apply relative font-normal font-outfit z-1 bg-canvas dark:bg-gray-900;
   }
 }
 
 @utility menu-item {
-  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm;
+  @apply relative flex items-center w-full gap-3 px-4 py-2.5 font-semibold rounded-full text-theme-sm;
 }
 
 @utility menu-item-active {
-  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-citrus text-orchard-deep;
 }
 
 @utility menu-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+  @apply text-canvas/80 hover:bg-white/10 hover:text-white;
 }
 
 @utility menu-item-icon {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400;
+  @apply text-canvas/60;
 }
 
 @utility menu-item-icon-active {
-  @apply text-brand-500 dark:text-brand-400;
+  @apply text-orchard-deep;
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-canvas/60 group-hover:text-white;
 }
 
 @utility menu-item-arrow {
@@ -221,11 +228,11 @@
 }
 
 @utility menu-item-arrow-active {
-  @apply rotate-180 text-brand-500 dark:text-brand-400;
+  @apply rotate-180 text-orchard-deep;
 }
 
 @utility menu-item-arrow-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-canvas/60 group-hover:text-white;
 }
 
 @utility menu-dropdown-item {
@@ -233,11 +240,11 @@
 }
 
 @utility menu-dropdown-item-active {
-  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-white/15 text-white;
 }
 
 @utility menu-dropdown-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5;
+  @apply text-canvas/70 hover:bg-white/10 hover:text-white;
 }
 
 @utility menu-dropdown-badge {
