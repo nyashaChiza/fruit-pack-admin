@@ -5,6 +5,13 @@ import { api } from "@/lib/api";
 import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal/index";
+import SupplierLocationField, {
+    EMPTY_LOCATION,
+    hasLocation,
+    locationPayload,
+    validateLocation,
+    type LocationValue,
+} from "./SupplierLocationField";
 
 
 
@@ -51,6 +58,7 @@ export default function EditSupplierModal({ isOpen, onClose, onSuccess, Supplier
         phone_number: "",
     });
 
+    const [location, setLocation] = useState<LocationValue>(EMPTY_LOCATION);
     const [loading, setLoading] = useState(false);
 
 
@@ -65,6 +73,19 @@ export default function EditSupplierModal({ isOpen, onClose, onSuccess, Supplier
                     phone_number: supplier.phone_number,
                 });
             }),
+            // 404 just means no pickup location has been set yet.
+            api
+                .get<{ address: string | null; latitude: number; longitude: number }>(
+                    `/supplier-locations/${SupplierId}`
+                )
+                .then((loc) =>
+                    setLocation({
+                        address: loc.address ?? "",
+                        latitude: String(loc.latitude),
+                        longitude: String(loc.longitude),
+                    })
+                )
+                .catch(() => setLocation(EMPTY_LOCATION)),
         ]).catch((err) => console.error("Failed to fetch data:", err));
     }, [isOpen, SupplierId]);
 
@@ -80,12 +101,20 @@ export default function EditSupplierModal({ isOpen, onClose, onSuccess, Supplier
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const locError = validateLocation(location);
+        if (locError) {
+            alert(locError);
+            return;
+        }
         setLoading(true);
 
         try {
             await api.put(`/suppliers/${SupplierId}`, {
                 ...form
             });
+            if (hasLocation(location)) {
+                await api.put(`/supplier-locations/${SupplierId}`, locationPayload(location));
+            }
             onSuccess();
             onClose();
         } catch (err: unknown) {
@@ -105,13 +134,14 @@ export default function EditSupplierModal({ isOpen, onClose, onSuccess, Supplier
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose}>
+        <Modal isOpen={isOpen} onClose={onClose} className="max-h-[90vh] overflow-y-auto">
             <div className="p-6 sm:p-8">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">Update Supplier</h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <Input name="name" placeholder="Name" value={form.name} onChange={handleChange} required />
                     <Input name="contact_email" placeholder="Email" value={form.contact_email} onChange={handleChange} required />
                     <Input name="phone_number" placeholder="Phone Number" value={form.phone_number} onChange={handleChange} required />
+                    <SupplierLocationField value={location} onChange={setLocation} />
                     <div className="pt-2 text-right">
                         <Button type="submit" disabled={loading}>
                             {loading ? "Saving..." : "Update Supplier"}

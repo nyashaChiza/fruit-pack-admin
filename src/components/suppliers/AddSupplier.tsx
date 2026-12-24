@@ -5,6 +5,13 @@ import { api } from "@/lib/api";
 import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal/index";
+import SupplierLocationField, {
+  EMPTY_LOCATION,
+  hasLocation,
+  locationPayload,
+  validateLocation,
+  type LocationValue,
+} from "./SupplierLocationField";
 
 type Props = {
   isOpen: boolean;
@@ -40,6 +47,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) 
     contact_email: "",
     phone_number: "",
   });
+  const [location, setLocation] = useState<LocationValue>(EMPTY_LOCATION);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (
@@ -51,13 +59,30 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const locError = validateLocation(location);
+    if (locError) {
+      alert(locError);
+      return;
+    }
     setLoading(true);
 
     try {
-      await api.post("/suppliers/", form);
+      const created = await api.post<{ id: number }>("/suppliers/", form);
+      if (hasLocation(location)) {
+        try {
+          await api.put(`/supplier-locations/${created.id}`, locationPayload(location));
+        } catch (locErr) {
+          alert(
+            "Supplier was added, but saving the pickup location failed: " +
+              (locErr instanceof Error ? locErr.message : "unknown error") +
+              "\nYou can set it again from Edit."
+          );
+        }
+      }
       onSuccess();
       onClose();
       setForm({ name: "", contact_email: "", phone_number: "" });
+      setLocation(EMPTY_LOCATION);
     } catch (err: unknown) {
       console.error("Failed to add supplier", err);
 
@@ -78,7 +103,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) 
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
+    <Modal isOpen={isOpen} onClose={onClose} className="max-h-[90vh] overflow-y-auto">
       <div className="p-6 sm:p-8">
         <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
           Add Supplier
@@ -105,6 +130,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }: Props) 
             onChange={handleChange}
             required
           />
+          <SupplierLocationField value={location} onChange={setLocation} />
           <div className="pt-2 text-right">
             <Button type="submit" disabled={loading}>
               {loading ? "Saving..." : "Add Supplier"}

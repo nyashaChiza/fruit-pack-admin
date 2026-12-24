@@ -37,4 +37,4 @@ export type PayDetail = {
 };
 
 export const money = (n: number | null | undefined) =>
-  n == null ? "—" : n.toFixed(2);
+  n == null ? "—" : `R${n.toFixed(2)}`;

@@ -15,6 +15,7 @@ type Supplier = {
 };
 export default function SupplierPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [locatedIds, setLocatedIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
@@ -29,6 +30,10 @@ export default function SupplierPage() {
       .then(setSuppliers)
       .catch((err) => console.error("Fetch error", err))
       .finally(() => setLoading(false));
+    api
+      .get<{ supplier_id: number }[]>("/supplier-locations/")
+      .then((rows) => setLocatedIds(new Set(rows.map((r) => r.supplier_id))))
+      .catch(() => setLocatedIds(new Set()));
   };
 
   useEffect(fetchSuppliers, []);
@@ -49,7 +54,7 @@ export default function SupplierPage() {
         </button>
       </div>
 
-      <SupplierTable suppliers={suppliers}
+      <SupplierTable suppliers={suppliers} locatedIds={locatedIds}
         onEdit={(SupplierId) => {
           setSelectedSupplierId(SupplierId);
           setShowEditModal(true);
